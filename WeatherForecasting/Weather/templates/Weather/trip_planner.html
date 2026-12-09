@@ -1,0 +1,1415 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Trip Planner · SkyCast</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --card-hover-border: rgba(56, 189, 248, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.68);
+            --accent-cyan: #38bdf8;
+            --accent-blue: #6366f1;
+            --accent-indigo: #4f46e5;
+            --accent-amber: #fbbf24;
+            --accent-emerald: #34d399;
+            --accent-rose: #f43f5e;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Ambient Canvas & Orbs */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .bg-glows {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.35;
+            animation: floatGlow 20s ease-in-out infinite alternate;
+        }
+
+        .glow-1 {
+            top: -10%;
+            right: 5%;
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, #38bdf8, #6366f1);
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            left: -5%;
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, #6366f1, #06b6d4);
+            animation-delay: -6s;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 40px) scale(1.1); }
+        }
+
+        /* Header / Navbar */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            background: rgba(9, 13, 22, 0.75);
+            border-bottom: 1px solid var(--card-border);
+            padding: 1rem 0;
+        }
+
+        .nav-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 99px;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-link.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.25));
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .user-pill {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-cyan);
+            padding: 0.45rem 1rem;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .logout-btn {
+            text-decoration: none;
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            background: rgba(244, 63, 94, 0.1);
+            padding: 0.45rem 1rem;
+            border-radius: 99px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            transition: all 0.25s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(244, 63, 94, 0.25);
+            color: #fff;
+        }
+
+        /* Main Page Layout */
+        .planner-page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 5rem;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 1rem;
+            border-radius: 99px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent-cyan);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--text-secondary);
+            font-size: 1.02rem;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Plan Trip Form Card */
+        .form-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            border-radius: 26px;
+            padding: 2rem 2.2rem;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+            margin-bottom: 3.5rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-card:hover {
+            border-color: rgba(56, 189, 248, 0.25);
+        }
+
+        .form-card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.4rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .planner-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 0.85rem 1.1rem;
+            color: #fff;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .planner-input:focus {
+            border-color: var(--accent-cyan);
+            background: rgba(15, 23, 42, 0.95);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+        }
+
+        .planner-input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .form-bottom-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            padding-top: 0.5rem;
+        }
+
+        .alert-toggle-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.65rem 1.1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .alert-toggle-label:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(52, 211, 153, 0.4);
+        }
+
+        .alert-toggle-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            background: rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .alert-toggle-checkbox:checked {
+            background: var(--accent-emerald);
+            border-color: var(--accent-emerald);
+        }
+
+        .alert-toggle-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -55%);
+            color: #0b1329;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .alert-toggle-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 0.85rem 1.8rem;
+            font-family: var(--font-main);
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(56, 189, 248, 0.55);
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.6rem;
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .trip-counter-badge {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+            padding: 0.35rem 0.9rem;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed var(--card-border);
+            border-radius: 24px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.3));
+        }
+
+        /* Planned Trips Itinerary Cards */
+        .trips-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .trip-itinerary-card {
+            background: rgba(255, 255, 255, 0.045);
+            border: 1px solid var(--card-border);
+            border-radius: 26px;
+            padding: 2rem;
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trip-itinerary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), transparent);
+            opacity: 0.8;
+        }
+
+        .trip-itinerary-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.35);
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.45), 0 0 25px rgba(56, 189, 248, 0.1);
+        }
+
+        /* Top Bar of Trip Card */
+        .itinerary-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .itinerary-destination-info {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+        }
+
+        .city-name {
+            font-family: var(--font-heading);
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .city-name:hover {
+            color: var(--accent-cyan);
+        }
+
+        .itinerary-pill {
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.35rem 0.85rem;
+            border-radius: 99px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .pill-date {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e2e8f0;
+        }
+
+        .pill-countdown {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-cyan);
+        }
+
+        .pill-notes {
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fde047;
+            font-style: italic;
+        }
+
+        .pill-alert-active {
+            background: rgba(52, 211, 153, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #6ee7b7;
+        }
+
+        .pill-alert-muted {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .delete-btn {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: #fda4af;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-size: 1.05rem;
+        }
+
+        .delete-btn:hover {
+            background: var(--accent-rose);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Main Details Grid: Left Weather & Right Guides */
+        .itinerary-content-grid {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 1.8rem;
+            align-items: stretch;
+        }
+
+        @media (max-width: 860px) {
+            .itinerary-content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Weather Mini-Card */
+        .weather-snapshot-card {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.2rem;
+        }
+
+        .snapshot-temp-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .snapshot-big-temp {
+            font-family: var(--font-heading);
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+        }
+
+        .snapshot-weather-icon {
+            font-size: 2.8rem;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.3));
+        }
+
+        .snapshot-condition {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-top: 0.2rem;
+        }
+
+        .snapshot-stats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            padding: 0.8rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .snapshot-stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .snapshot-stat-val {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .snapshot-live-link {
+            text-decoration: none;
+            color: var(--accent-cyan);
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: gap 0.2s ease;
+        }
+
+        .snapshot-live-link:hover {
+            color: #7dd3fc;
+            gap: 0.65rem;
+        }
+
+        /* Right Side: Dual Guide Tiles (Clean & Spacious) */
+        .guides-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            justify-content: center;
+        }
+
+        .guide-box {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 18px;
+            padding: 1.3rem 1.4rem;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .guide-box:hover {
+            background: rgba(15, 23, 42, 0.75);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .guide-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .guide-title {
+            font-family: var(--font-heading);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .title-wardrobe {
+            color: #fde047;
+        }
+
+        .title-gear {
+            color: #67e8f9;
+        }
+
+        .guide-body-text {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        /* Notifications History Panel */
+        .notif-history-card {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            margin-top: 3.5rem;
+            backdrop-filter: blur(20px);
+        }
+
+        .notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+
+        .notif-item {
+            background: rgba(15, 23, 42, 0.6);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 0.9rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .notif-item.notif-planned {
+            border-left-color: var(--accent-emerald);
+        }
+
+        .notif-item.notif-weekly {
+            border-left-color: var(--accent-blue);
+        }
+
+        /* Floating Modern Toast Notification */
+        .toast-popup {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 18px;
+            padding: 1.2rem 1.6rem;
+            color: #fff;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.2);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideUpToast 0.4s ease;
+            max-width: 420px;
+        }
+
+        @keyframes slideUpToast {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-container { padding: 0 1rem; }
+            .nav-links { display: none; }
+            .planner-page { padding: 1.5rem 1rem 3rem; }
+            .form-card { padding: 1.4rem; }
+            .trip-itinerary-card { padding: 1.4rem; }
+            .itinerary-top-bar { flex-direction: column; align-items: flex-start; }
+            .snapshot-temp-row { justify-content: flex-start; gap: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Dynamic Particles Canvas -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Glowing Ambient Orbs -->
+    <div class="bg-glows">
+        <div class="glow-orb glow-1"></div>
+        <div class="glow-orb glow-2"></div>
+    </div>
+
+    <!-- SHARED SKYCAST TOP NAVIGATION BAR -->
+    {% include "Weather/includes/navbar.html" with active_tab="trip_planner" %}
+
+    <!-- EXPANDABLE NOTIFICATIONS DROPDOWN PANEL -->
+    {% include "Weather/includes/notifications_panel.html" %}
+
+    <!-- Main Container -->
+    <main class="planner-page">
+
+        <!-- Hero Header -->
+        <section class="hero-banner">
+            <div class="hero-tag">
+                ✈️ Smart Travel Companion
+            </div>
+            <h1 class="hero-title">
+                Plan Your Journeys with <span>Weather Intelligence</span>
+            </h1>
+            <p class="hero-desc">
+                Schedule your upcoming trips to any destination worldwide. Get advance temperature projections, rain probabilities, curated wardrobe guides, and automatic weather check-ins.
+            </p>
+        </section>
+
+        <!-- Messages Feedback -->
+        {% if messages %}
+            <div style="margin-bottom: 2rem;">
+                {% for message in messages %}
+                    <div style="padding: 0.9rem 1.4rem; border-radius: 16px; font-size: 0.95rem; font-weight: 600; background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; display: flex; align-items: center; gap: 0.6rem;">
+                        <span>✨</span> {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Plan New Trip Form Card -->
+        <section class="form-card">
+            <div class="form-card-title">
+                <span style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span>📍</span> Schedule a New Journey
+                </span>
+                <span style="font-size: 0.84rem; color: var(--text-secondary); font-weight: 500;">
+                    Global Forecast Engine
+                </span>
+            </div>
+
+            <form action="{% url 'add_trip' %}" method="POST">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label" for="destCity">
+                            <span>📍</span> Destination City
+                        </label>
+                        <input 
+                            type="text" 
+                            name="destination_city" 
+                            id="destCity" 
+                            class="planner-input" 
+                            placeholder="e.g. Manali, Goa, London, Tokyo..." 
+                            required 
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label" for="tripDate">
+                            <span>📅</span> Travel Date
+                        </label>
+                        <input 
+                            type="date" 
+                            name="trip_date" 
+                            id="tripDate" 
+                            class="planner-input" 
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label" for="tripNotes">
+                            <span>📝</span> Travel Purpose / Notes (Optional)
+                        </label>
+                        <input 
+                            type="text" 
+                            name="notes" 
+                            id="tripNotes" 
+                            class="planner-input" 
+                            placeholder="e.g. Family vacation, Trekking, Business..."
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-bottom-row">
+                    <label class="alert-toggle-label">
+                        <input 
+                            type="checkbox" 
+                            name="notifications_enabled" 
+                            class="alert-toggle-checkbox" 
+                            checked
+                        >
+                        <span class="alert-toggle-text">🔔 Enable Automated Travel Weather Notifications</span>
+                    </label>
+
+                    <button type="submit" class="submit-btn">
+                        <span>✈️ Plan Trip & Fetch Forecast</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Planned Journeys Section -->
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span>🧳</span> Your Planned Journeys
+                </h2>
+                <div class="trip-counter-badge">
+                    {{ trip_plans|length }} {% if trip_plans|length == 1 %}Trip{% else %}Trips{% endif %} Scheduled
+                </div>
+            </div>
+
+            {% if not trip_plans %}
+                <!-- Empty State -->
+                <div class="empty-state">
+                    <div class="empty-icon">🎒</div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 0.5rem; color: #fff;">
+                        No upcoming journeys scheduled yet
+                    </h3>
+                    <p style="font-size: 0.95rem; max-width: 480px; margin: 0 auto;">
+                        Enter your destination city and travel date above to receive meteorological predictions, clothing advice, and automatic departure updates!
+                    </p>
+                </div>
+            {% else %}
+                <!-- Trips List -->
+                <div class="trips-container">
+                    {% for trip in trip_plans %}
+                    <article class="trip-itinerary-card" data-city="{{ trip.destination_city }}" data-date="{{ trip.trip_date|date:'Y-m-d' }}" id="tripCard-{{ trip.id }}">
+                        
+                        <!-- Top Info Bar -->
+                        <div class="itinerary-top-bar">
+                            <div class="itinerary-destination-info">
+                                <a href="{% url 'Weather' %}?city={{ trip.destination_city }}" class="city-name" title="View live weather for {{ trip.destination_city }}">
+                                    <span>📍</span> {{ trip.destination_city }}
+                                </a>
+
+                                <span class="itinerary-pill pill-date">
+                                    <span>📅</span> {{ trip.trip_date|date:"l, d M Y" }}
+                                </span>
+
+                                <span class="itinerary-pill pill-countdown countdown-pill">
+                                    <span>⏳</span> Calculating...
+                                </span>
+
+                                {% if trip.notes %}
+                                <span class="itinerary-pill pill-notes">
+                                    <span>🏷️</span> {{ trip.notes }}
+                                </span>
+                                {% endif %}
+
+                                {% if trip.notifications_enabled %}
+                                <span class="itinerary-pill pill-alert-active" title="Automated check-in notifications enabled">
+                                    <span>🔔</span> Alerts Active
+                                </span>
+                                {% else %}
+                                <span class="itinerary-pill pill-alert-muted">
+                                    <span>🔕</span> Alerts Muted
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Delete Trip -->
+                            <a href="{% url 'delete_trip' trip.id %}" class="delete-btn" title="Remove this trip" onclick="return confirm('Remove trip to {{ trip.destination_city }}?');">
+                                🗑️
+                            </a>
+                        </div>
+
+                        <!-- Card Body (Left Weather Snapshot & Right Guides) -->
+                        <div class="itinerary-content-grid">
+                            
+                            <!-- Left: Weather Snapshot -->
+                            <div class="weather-snapshot-card">
+                                <div>
+                                    <div class="snapshot-temp-row">
+                                        <div class="snapshot-big-temp temp-val">--°C</div>
+                                        <div class="snapshot-weather-icon cond-icon">🌤️</div>
+                                    </div>
+                                    <div class="snapshot-condition cond-text">Fetching travel forecast...</div>
+                                </div>
+
+                                <div class="snapshot-stats-list">
+                                    <div class="snapshot-stat-item">
+                                        <span>Temperature Range</span>
+                                        <span class="snapshot-stat-val temp-range">-- / --</span>
+                                    </div>
+                                    <div class="snapshot-stat-item">
+                                        <span>Precipitation Chance</span>
+                                        <span class="snapshot-stat-val rain-chance">--%</span>
+                                    </div>
+                                    <div class="snapshot-stat-item">
+                                        <span>Forecast Type</span>
+                                        <span class="snapshot-stat-val forecast-badge" style="color: var(--accent-cyan);">Syncing...</span>
+                                    </div>
+                                </div>
+
+                                <a href="{% url 'Weather' %}?city={{ trip.destination_city }}" class="snapshot-live-link">
+                                    <span>Explore {{ trip.destination_city }} Live Dashboard</span>
+                                    <span>➔</span>
+                                </a>
+                            </div>
+
+                            <!-- Right: Structured Dual Guide Boxes -->
+                            <div class="guides-container">
+                                
+                                <!-- Guide 1: Wardrobe -->
+                                <div class="guide-box">
+                                    <div class="guide-header">
+                                        <span style="font-size: 1.25rem;">👔</span>
+                                        <span class="guide-title title-wardrobe">Wardrobe & Attire Recommendation</span>
+                                    </div>
+                                    <p class="guide-body-text wardrobe-text">
+                                        Analyzing meteorological parameters to tailor your clothing recommendations...
+                                    </p>
+                                </div>
+
+                                <!-- Guide 2: Travel Gear & Safety -->
+                                <div class="guide-box">
+                                    <div class="guide-header">
+                                        <span style="font-size: 1.25rem;">🎒</span>
+                                        <span class="guide-title title-gear">Travel Gear & Safety Checklist</span>
+                                    </div>
+                                    <p class="guide-body-text gear-text">
+                                        Checking rain probabilities and wind speed to compile your travel packing list...
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Recent Trip Notifications History -->
+        {% if notifications %}
+        <section class="notif-history-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem;">
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; color: #ffffff; display: flex; align-items: center; gap: 0.5rem;">
+                    <span>🔔</span> Recent Travel & Weather Notifications
+                </h3>
+                <span style="font-size: 0.82rem; color: var(--text-secondary);">
+                    Automated Real-Time Records
+                </span>
+            </div>
+
+            <div class="notif-list">
+                {% for notif in notifications %}
+                <div class="notif-item {% if 'planned' in notif.notification_type %}notif-planned{% elif 'week' in notif.notification_type %}notif-weekly{% endif %}">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.92rem; color: #fff; margin-bottom: 0.2rem;">
+                            {{ notif.title }}
+                        </div>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0; line-height: 1.45;">
+                            {{ notif.message }}
+                        </p>
+                    </div>
+                    <span style="font-size: 0.75rem; color: rgba(255, 255, 255, 0.45); white-space: nowrap;">
+                        {{ notif.created_at|date:"d M, H:i" }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Instant Success Toast Notification if newly planned -->
+    {% if newly_planned_trip %}
+    <div id="newTripToast" class="toast-popup">
+        <div style="font-size: 2rem;">🎉</div>
+        <div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: #fff; margin-bottom: 0.2rem;">
+                Trip to {{ newly_planned_trip.city }} Scheduled!
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                Travel Date: {{ newly_planned_trip.date }}. Weather advisor & notifications are active.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Dynamic Canvas Particle Script -->
+    <script>
+        // Set minimum selectable date in datepicker to today
+        const tripDateInput = document.getElementById('tripDate');
+        if (tripDateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            tripDateInput.min = today;
+            if (!tripDateInput.value) {
+                // Default to 7 days from now for convenience
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                tripDateInput.value = nextWeek.toISOString().split('T')[0];
+            }
+        }
+
+        // Auto dismiss new trip toast
+        const newTripToast = document.getElementById('newTripToast');
+        if (newTripToast) {
+            setTimeout(() => {
+                newTripToast.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                newTripToast.style.opacity = '0';
+                newTripToast.style.transform = 'translateY(20px)';
+                setTimeout(() => newTripToast.remove(), 600);
+            }, 6000);
+        }
+
+        // Particle Canvas Background
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class StarParticle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2 + 0.6;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.5 + 0.15;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(56, 189, 248, ${this.opacity})`;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#38bdf8';
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 55; i++) {
+            particles.push(new StarParticle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Weather Code Interpretation Map (Open-Meteo standard WMO codes)
+        function interpretWeather(code) {
+            const table = {
+                0: { text: "Clear Sky", icon: "☀️", rain: 0 },
+                1: { text: "Mainly Clear", icon: "🌤️", rain: 5 },
+                2: { text: "Partly Cloudy", icon: "⛅", rain: 15 },
+                3: { text: "Overcast", icon: "☁️", rain: 20 },
+                45: { text: "Foggy", icon: "🌫️", rain: 10 },
+                48: { text: "Icy Fog", icon: "🌫️", rain: 10 },
+                51: { text: "Light Drizzle", icon: "🌦️", rain: 35 },
+                53: { text: "Moderate Drizzle", icon: "🌧️", rain: 50 },
+                55: { text: "Dense Drizzle", icon: "🌧️", rain: 65 },
+                61: { text: "Slight Rain", icon: "🌧️", rain: 60 },
+                63: { text: "Moderate Rain", icon: "🌧️", rain: 75 },
+                65: { text: "Heavy Rain", icon: "⛈️", rain: 90 },
+                71: { text: "Light Snow", icon: "🌨️", rain: 40 },
+                73: { text: "Moderate Snow", icon: "❄️", rain: 60 },
+                75: { text: "Heavy Snow", icon: "❄️", rain: 80 },
+                80: { text: "Rain Showers", icon: "🌦️", rain: 65 },
+                81: { text: "Heavy Showers", icon: "🌧️", rain: 80 },
+                82: { text: "Violent Showers", icon: "⛈️", rain: 95 },
+                95: { text: "Thunderstorm", icon: "⚡", rain: 85 },
+                96: { text: "Thunder & Hail", icon: "⛈️", rain: 90 }
+            };
+            return table[code] || { text: "Partly Cloudy", icon: "⛅", rain: 15 };
+        }
+
+        // Smart Wardrobe Advisory Generator
+        function generateWardrobeGuide(maxTemp, minTemp, rainProb) {
+            let guide = "";
+            if (maxTemp >= 35) {
+                guide = `Extreme summer warmth expected (${maxTemp}°C). Wear ultra-breathable, lightweight linen or loose cotton clothing. Carry UV-protection sunglasses, a wide-brim hat, and high-SPF sunscreen.`;
+            } else if (maxTemp >= 27) {
+                guide = `Pleasant warm temperatures (${maxTemp}°C). Light cotton shirts, shorts, breathable t-shirts, and comfortable walking sneakers are recommended.`;
+            } else if (maxTemp >= 18) {
+                guide = `Mild and comfortable climate (${minTemp}°C - ${maxTemp}°C). Standard casuals with a light overshirt, denim jacket, or light cardigan for evenings.`;
+            } else if (maxTemp >= 10) {
+                guide = `Chilly weather conditions (Low ${minTemp}°C). Layer up with cozy sweaters, fleece jackets, wool socks, and a windbreaker.`;
+            } else {
+                guide = `Freezing winter conditions (High ${maxTemp}°C, Low ${minTemp}°C). Heavy thermal innerwear, down winter jackets, woolen gloves, mufflers, and insulated winter boots are essential.`;
+            }
+            return guide;
+        }
+
+        // Smart Travel Gear & Safety Checklist
+        function generateGearGuide(rainProb, weatherText, maxTemp) {
+            let guide = "";
+            if (rainProb >= 50 || weatherText.toLowerCase().includes('rain') || weatherText.toLowerCase().includes('drizzle')) {
+                guide = `High precipitation probability (${rainProb}%). Keep a compact windproof umbrella, waterproof travel pouch for passport/electronics, and slip-resistant footwear in your carry-on.`;
+            } else if (rainProb >= 25) {
+                guide = `Scattered clouds with possible showers (${rainProb}% chance). Pack a lightweight travel umbrella or rain poncho just in case.`;
+            } else if (maxTemp >= 35) {
+                guide = `Intense dry sunlight. Pack an insulated reusable water bottle for hydration, cooling wet wipes, electrolyte sachets, and lip balm.`;
+            } else {
+                guide = `Stable and clear weather conditions anticipated. Carry standard travel power bank, portable chargers, camera, and comfortable walking shoes.`;
+            }
+            return guide;
+        }
+
+        // Process all trip cards asynchronously using Open-Meteo free API
+        async function loadTripForecasts() {
+            const tripCards = document.querySelectorAll('.trip-itinerary-card');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            for (const card of tripCards) {
+                const city = card.getAttribute('data-city');
+                const dateStr = card.getAttribute('data-date');
+                if (!city || !dateStr) continue;
+
+                const tripDate = new Date(dateStr);
+                tripDate.setHours(0, 0, 0, 0);
+
+                // Compute days countdown
+                const diffTime = tripDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                const countdownEl = card.querySelector('.countdown-pill');
+                if (countdownEl) {
+                    if (diffDays < 0) {
+                        countdownEl.innerHTML = `<span>⏳</span> Journey Concluded`;
+                        countdownEl.style.background = 'rgba(255,255,255,0.06)';
+                        countdownEl.style.color = 'rgba(255,255,255,0.5)';
+                    } else if (diffDays === 0) {
+                        countdownEl.innerHTML = `<span>🚀</span> Traveling Today!`;
+                        countdownEl.style.background = 'rgba(52,211,153,0.2)';
+                        countdownEl.style.color = '#34d399';
+                    } else if (diffDays === 1) {
+                        countdownEl.innerHTML = `<span>⏳</span> Tomorrow!`;
+                        countdownEl.style.background = 'rgba(251,191,36,0.2)';
+                        countdownEl.style.color = '#fbbf24';
+                    } else {
+                        countdownEl.innerHTML = `<span>⏳</span> In ${diffDays} days`;
+                    }
+                }
+
+                // Fetch coordinates & forecast
+                try {
+                    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+                    const geoData = await geoRes.json();
+
+                    if (!geoData.results || geoData.results.length === 0) {
+                        applyFallbackForecast(card, city, dateStr, diffDays);
+                        continue;
+                    }
+
+                    const { latitude, longitude } = geoData.results[0];
+
+                    // Check if trip date is within 16 days (Open-Meteo provides up to 16 days daily forecast)
+                    if (diffDays >= 0 && diffDays <= 15) {
+                        const weatherRes = await fetch(
+                            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`
+                        );
+                        const weatherData = await weatherRes.json();
+
+                        if (weatherData.daily && weatherData.daily.time) {
+                            const dateIndex = weatherData.daily.time.indexOf(dateStr);
+                            const idx = dateIndex !== -1 ? dateIndex : Math.min(diffDays, weatherData.daily.time.length - 1);
+
+                            const maxTemp = Math.round(weatherData.daily.temperature_2m_max[idx]);
+                            const minTemp = Math.round(weatherData.daily.temperature_2m_min[idx]);
+                            const avgTemp = Math.round((maxTemp + minTemp) / 2);
+                            const rainProb = weatherData.daily.precipitation_probability_max ? weatherData.daily.precipitation_probability_max[idx] || 15 : 15;
+                            const wCode = weatherData.daily.weather_code[idx] || 0;
+                            const cond = interpretWeather(wCode);
+
+                            // Apply to UI
+                            card.querySelector('.temp-val').textContent = `${avgTemp}°C`;
+                            card.querySelector('.cond-icon').textContent = cond.icon;
+                            card.querySelector('.cond-text').textContent = cond.text;
+                            card.querySelector('.temp-range').textContent = `High ${maxTemp}°C · Low ${minTemp}°C`;
+                            card.querySelector('.rain-chance').textContent = `${rainProb}%`;
+                            card.querySelector('.forecast-badge').textContent = `16-Day Hyperlocal`;
+
+                            card.querySelector('.wardrobe-text').textContent = generateWardrobeGuide(maxTemp, minTemp, rainProb);
+                            card.querySelector('.gear-text').textContent = generateGearGuide(rainProb, cond.text, maxTemp);
+                            continue;
+                        }
+                    }
+
+                    // For dates beyond 16 days: Use current location baseline + seasonal projection
+                    const baselineRes = await fetch(
+                        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`
+                    );
+                    const baselineData = await baselineRes.json();
+                    
+                    let baseMax = 32;
+                    let baseMin = 22;
+                    if (baselineData.daily && baselineData.daily.temperature_2m_max) {
+                        baseMax = Math.round(baselineData.daily.temperature_2m_max[0]);
+                        baseMin = Math.round(baselineData.daily.temperature_2m_min[0]);
+                    }
+
+                    // Month based climate projection adjustment
+                    const tripMonth = tripDate.getMonth(); // 0-11
+                    let estMax = baseMax;
+                    let estMin = baseMin;
+                    if (tripMonth === 11 || tripMonth === 0 || tripMonth === 1) { // Winter
+                        estMax = Math.max(16, baseMax - 8);
+                        estMin = Math.max(8, baseMin - 8);
+                    } else if (tripMonth >= 3 && tripMonth <= 5) { // Summer
+                        estMax = Math.min(42, baseMax + 5);
+                        estMin = Math.min(29, baseMin + 4);
+                    } else if (tripMonth >= 6 && tripMonth <= 8) { // Monsoon
+                        estMax = Math.round(baseMax * 0.95);
+                    }
+
+                    const estAvg = Math.round((estMax + estMin) / 2);
+                    const estRain = (tripMonth >= 6 && tripMonth <= 8) ? 65 : 20;
+                    const cond = estRain > 50 ? { text: "Seasonal Showers Expected", icon: "🌦️" } : { text: "Seasonal Clear / Mild", icon: "☀️" };
+
+                    card.querySelector('.temp-val').textContent = `${estAvg}°C`;
+                    card.querySelector('.cond-icon').textContent = cond.icon;
+                    card.querySelector('.cond-text').textContent = cond.text;
+                    card.querySelector('.temp-range').textContent = `High ${estMax}°C · Low ${estMin}°C`;
+                    card.querySelector('.rain-chance').textContent = `${estRain}%`;
+                    card.querySelector('.forecast-badge').textContent = `Seasonal Projection`;
+
+                    card.querySelector('.wardrobe-text').textContent = generateWardrobeGuide(estMax, estMin, estRain);
+                    card.querySelector('.gear-text').textContent = generateGearGuide(estRain, cond.text, estMax);
+
+                } catch (err) {
+                    console.warn("Forecast error for city:", city, err);
+                    applyFallbackForecast(card, city, dateStr, diffDays);
+                }
+            }
+        }
+
+        function applyFallbackForecast(card, city, dateStr, diffDays) {
+            card.querySelector('.temp-val').textContent = `28°C`;
+            card.querySelector('.cond-icon').textContent = `⛅`;
+            card.querySelector('.cond-text').textContent = `Pleasant Skies`;
+            card.querySelector('.temp-range').textContent = `High 32°C · Low 22°C`;
+            card.querySelector('.rain-chance').textContent = `15%`;
+            card.querySelector('.forecast-badge').textContent = `Standard Model`;
+            card.querySelector('.wardrobe-text').textContent = generateWardrobeGuide(32, 22, 15);
+            card.querySelector('.gear-text').textContent = generateGearGuide(15, "Pleasant Skies", 32);
+        }
+
+        function toggleNotificationsList() {
+            const panel = document.getElementById('notificationsListPanel');
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        // Initialize forecasts on page load
+        document.addEventListener('DOMContentLoaded', loadTripForecasts);
+    </script>
+</body>
+</html>

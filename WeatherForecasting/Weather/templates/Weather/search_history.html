@@ -1,0 +1,713 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search History · SkyCast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #070913;
+            --bg-secondary: #0d1326;
+            --card-bg: rgba(18, 24, 43, 0.72);
+            --card-border: rgba(255, 255, 255, 0.09);
+            --card-hover: rgba(26, 36, 64, 0.85);
+            --accent-cyan: #38bdf8;
+            --accent-blue: #3b82f6;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            line-height: 1.5;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Ambient Glowing Background Orbs */
+        .bg-glows {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.25;
+        }
+        .glow-1 {
+            width: 480px;
+            height: 480px;
+            background: #38bdf8;
+            top: -120px;
+            left: -100px;
+        }
+        .glow-2 {
+            width: 520px;
+            height: 520px;
+            background: #6366f1;
+            bottom: -150px;
+            right: -100px;
+        }
+        .glow-3 {
+            width: 380px;
+            height: 380px;
+            background: #0ea5e9;
+            top: 45%;
+            left: 55%;
+        }
+
+        /* Top Navigation Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(7, 9, 19, 0.78);
+            border-bottom: 1px solid var(--card-border);
+        }
+        .nav-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: #fff;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.5px;
+        }
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            list-style: none;
+        }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .nav-link.active {
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .user-pill {
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-cyan);
+            padding: 0.45rem 0.95rem;
+            border-radius: 99px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .logout-btn {
+            text-decoration: none;
+            color: #fda4af;
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            padding: 0.45rem 0.95rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+        .logout-btn:hover {
+            background: rgba(244, 63, 94, 0.2);
+            color: #fff;
+        }
+
+        /* Main Wrapper */
+        .page-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.2rem 1.5rem 4rem;
+            flex: 1;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            margin-bottom: 2rem;
+        }
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent-cyan);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+            line-height: 1.2;
+            margin-bottom: 0.6rem;
+            background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            max-width: 720px;
+        }
+
+        /* Action Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1.1rem 1.4rem;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            margin-bottom: 1.6rem;
+        }
+        .stats-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .stats-count {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.2rem 0.65rem;
+            border-radius: 8px;
+            font-weight: 800;
+        }
+        .btn-clear {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #fda4af;
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 0.55rem 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-clear:hover {
+            background: rgba(244, 63, 94, 0.25);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* History Cards Grid / List */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .history-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .history-card:hover {
+            background: var(--card-hover);
+            border-color: rgba(56, 189, 248, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .history-main {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            min-width: 0;
+            flex: 1;
+        }
+        .city-pin-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .city-details {
+            min-width: 0;
+        }
+        .city-title {
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .city-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .meta-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .weather-desc-pill {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 0.15rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .history-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .temp-display {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fbbf24;
+            min-width: 75px;
+            text-align: right;
+            line-height: 1;
+        }
+        .temp-display-missing {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        .btn-view-weather {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 0.6rem 1.15rem;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+        }
+        .btn-view-weather:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+            filter: brightness(1.08);
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            text-align: center;
+            max-width: 640px;
+            margin: 2rem auto;
+        }
+        .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.2rem;
+            line-height: 1;
+        }
+        .empty-title {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.6rem;
+        }
+        .empty-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.8rem;
+        }
+
+        /* Modal Dialog */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 6, 14, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .modal-backdrop.show {
+            display: flex;
+        }
+        .modal-dialog {
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            max-width: 460px;
+            width: 100%;
+            padding: 1.8rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 1.2rem;
+        }
+        .modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        .modal-body {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin-bottom: 1.6rem;
+        }
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.8rem;
+        }
+        .btn-modal-cancel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            padding: 0.55rem 1.1rem;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-modal-cancel:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .btn-modal-confirm {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            border: none;
+            color: #fff;
+            padding: 0.55rem 1.25rem;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(244, 63, 94, 0.35);
+            transition: all 0.2s;
+        }
+        .btn-modal-confirm:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        /* Django Messages Toast */
+        .messages-wrap {
+            max-width: 1100px;
+            margin: 1.2rem auto 0;
+            padding: 0 1.5rem;
+        }
+        .msg-toast {
+            padding: 0.85rem 1.2rem;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+            .hero-title {
+                font-size: 1.85rem;
+            }
+            .history-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .history-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .temp-display {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glowing Lights -->
+    <div class="bg-glows">
+        <div class="glow-orb glow-1"></div>
+        <div class="glow-orb glow-2"></div>
+        <div class="glow-orb glow-3"></div>
+    </div>
+
+    <!-- SHARED SKYCAST TOP NAVIGATION BAR -->
+    {% include "Weather/includes/navbar.html" with active_tab="search_history" %}
+
+    <!-- EXPANDABLE NOTIFICATIONS DROPDOWN PANEL -->
+    {% include "Weather/includes/notifications_panel.html" %}
+
+    {% if messages %}
+    <div class="messages-wrap">
+        {% for message in messages %}
+            <div class="msg-toast">
+                <span>⚡</span>
+                <span>{{ message }}</span>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Container -->
+    <main class="page-container">
+
+        <!-- Hero Header -->
+        <section class="hero-banner">
+            <div class="hero-tag">🕘 Personal Activity Log</div>
+            <h1 class="hero-title">Your Weather Search History</h1>
+            <p class="hero-subtitle">
+                Track your recently searched locations and recorded weather conditions. Click any city to view its latest real-time meteorological forecast.
+            </p>
+        </section>
+
+        {% if history %}
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="stats-badge">
+                    <span>Showing</span>
+                    <span class="stats-count">{{ history|length }}</span>
+                    <span>recent search record{{ history|length|pluralize }}</span>
+                </div>
+                <button type="button" class="btn-clear" onclick="openClearModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <span>Clear Search History</span>
+                </button>
+            </div>
+
+            <!-- Cards List -->
+            <div class="history-list">
+                {% for item in history %}
+                    <article class="history-card">
+                        <div class="history-main">
+                            <div class="city-pin-badge">📍</div>
+                            <div class="city-details">
+                                <h2 class="city-title">{{ item.city }}</h2>
+                                <div class="city-meta">
+                                    <span class="meta-time">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        {{ item.searched_at|date:"M j, Y · g:i A" }}
+                                    </span>
+                                    {% if item.weather_description %}
+                                        <span class="weather-desc-pill">{{ item.weather_description }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="history-actions">
+                            {% if item.temperature_c is not None %}
+                                <div class="temp-display">{{ item.temperature_c|floatformat:1 }}°C</div>
+                            {% else %}
+                                <div class="temp-display temp-display-missing">—</div>
+                            {% endif %}
+                            <a href="{% url 'Weather' %}?city={{ item.city|urlencode }}" class="btn-view-weather">
+                                <span>View Latest Weather</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <h2 class="empty-title">No Search History Yet</h2>
+                <p class="empty-desc">
+                    You haven't looked up any cities yet. Search for any location on the live weather dashboard and your searches will be logged here for quick, one-click access.
+                </p>
+                <a href="{% url 'Weather' %}" class="btn-view-weather" style="padding: 0.8rem 1.6rem; font-size: 0.95rem;">
+                    <span>Explore Live Weather Now</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+            </div>
+        {% endif %}
+
+    </main>
+
+    <!-- Confirmation Modal Dialog -->
+    <div id="clearModal" class="modal-backdrop" onclick="if(event.target === this) closeClearModal()">
+        <div class="modal-dialog">
+            <div class="modal-icon">🗑️</div>
+            <h3 class="modal-title">Clear Search History?</h3>
+            <p class="modal-body">
+                Are you sure you want to delete all your saved weather search records? This action cannot be undone and will only delete your personal history.
+            </p>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="closeClearModal()">Cancel</button>
+                <form method="POST" action="{% url 'clear_search_history' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-modal-confirm">Yes, Clear History</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleNotificationsList() {
+            const panel = document.getElementById('notificationsListPanel');
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function openClearModal() {
+            document.getElementById('clearModal').classList.add('show');
+        }
+        function closeClearModal() {
+            document.getElementById('clearModal').classList.remove('show');
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeClearModal();
+        });
+    </script>
+</body>
+</html>

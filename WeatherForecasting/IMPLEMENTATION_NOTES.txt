@@ -1,0 +1,15 @@
+WeatherForecasting_Main enhancement notes
+
+Implemented:
+- Existing WeatherSearchHistory model reused; adds optional temperature, weather description and Open-Meteo weather code.
+- Authenticated users can open /search-history/, click a city to load its latest weather, and clear only their own history with confirmation.
+- Successful browser weather loads POST to an authenticated, CSRF-protected endpoint. Repeat searches for the same city within two minutes update the recent record instead of creating refresh duplicates.
+- Django Admin history view now shows user/city/time/weather fields, filters by user/city/date, searches username/email/city/description and orders newest first.
+- Existing activity cards now use current weather code, precipitation probability/amount, wind, temperature, AQI when available, and coordinates. Antarctic/polar coordinates trigger conservative expedition-only advice; no specific attractions/facilities are invented.
+
+Database:
+- Apply migration Weather/migrations/0006_weathersearchhistory_weather_details.py with `python manage.py migrate`.
+- No new API key required; current Open-Meteo forecast, geocoding and air-quality endpoints remain in use.
+
+Verification limitation:
+- Python syntax compilation succeeded. Django checks and test suite could not be run in the build environment because Django is not installed there. Run `python manage.py check` and `python manage.py test Weather` inside the project's configured virtual environment.

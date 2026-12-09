@@ -1,0 +1,371 @@
+{% load static %}
+<!-- ==========================================
+     SKYCAST UNIFIED TOP NAVIGATION BAR
+     Consistent across Home, Weather, Trip Planner,
+     Notifications, and Search History tabs.
+     ========================================== -->
+<style>
+    .skycast-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        background: rgba(9, 13, 22, 0.82);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        width: 100%;
+        transition: background 0.3s ease;
+    }
+
+    .skycast-nav-wrap {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 0.85rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+    }
+
+    /* Logo Branding */
+    .skycast-logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: #ffffff;
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.35rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .skycast-logo:hover {
+        transform: translateY(-1px);
+    }
+
+    .skycast-logo-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #38bdf8, #6366f1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Primary Navigation Menu */
+    .skycast-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .skycast-nav-item {
+        margin: 0;
+    }
+
+    .skycast-nav-link {
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.5rem 0.95rem;
+        border-radius: 99px;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        white-space: nowrap;
+        border: 1px solid transparent;
+    }
+
+    .skycast-nav-link:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .skycast-nav-link.active {
+        color: #ffffff;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.25));
+        border: 1px solid rgba(56, 189, 248, 0.5);
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Right Action Elements */
+    .skycast-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-shrink: 0;
+    }
+
+    .skycast-btn-icon {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        padding: 0.5rem 0.85rem;
+        border-radius: 99px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        transition: all 0.25s ease;
+        text-decoration: none;
+        white-space: nowrap;
+        position: relative;
+    }
+
+    .skycast-btn-icon:hover {
+        background: rgba(56, 189, 248, 0.2);
+        border-color: #38bdf8;
+        color: #38bdf8;
+        transform: translateY(-1px);
+    }
+
+    .skycast-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: #f43f5e;
+        color: #fff;
+        font-size: 0.65rem;
+        font-weight: 800;
+        border-radius: 99px;
+        width: 17px;
+        height: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(244, 63, 94, 0.5);
+    }
+
+    .skycast-user-pill {
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.38);
+        color: #38bdf8;
+        padding: 0.45rem 0.95rem;
+        border-radius: 99px;
+        font-weight: 700;
+        font-size: 0.86rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        white-space: nowrap;
+    }
+
+    .skycast-logout-btn {
+        text-decoration: none;
+        color: #fda4af;
+        border: 1px solid rgba(244, 63, 94, 0.35);
+        background: rgba(244, 63, 94, 0.1);
+        padding: 0.45rem 0.95rem;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+    }
+
+    .skycast-logout-btn:hover {
+        background: rgba(244, 63, 94, 0.25);
+        color: #ffffff;
+    }
+
+    /* Mobile Hamburger Button */
+    .skycast-hamburger-btn {
+        display: none;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #fff;
+        padding: 0.5rem 0.75rem;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 1.25rem;
+        line-height: 1;
+        transition: all 0.2s ease;
+    }
+
+    .skycast-hamburger-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Mobile Drawer */
+    .skycast-mobile-drawer {
+        display: none;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding: 1.2rem 1.5rem 1.5rem;
+        background: rgba(9, 13, 22, 0.98);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+    }
+
+    .skycast-mobile-drawer.open {
+        display: flex;
+    }
+
+    .skycast-mobile-drawer .skycast-nav-link {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        font-size: 0.95rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+        .skycast-nav-links {
+            display: none;
+        }
+        .skycast-hamburger-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+</style>
+
+<header class="skycast-header">
+    <div class="skycast-nav-wrap">
+        <!-- Logo -->
+        <a href="{% url 'home' %}" class="skycast-logo" title="SkyCast Home">
+            <div class="skycast-logo-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19.5 16 22"/><path d="M12.5 19.5 11 22"/><path d="M7.5 19.5 6 22"/>
+                    <path d="M18 10a6 6 0 0 0-12 0 4.5 4.5 0 0 0 1.5 8.7h10.5a3.5 3.5 0 0 0 0-7Z"/>
+                </svg>
+            </div>
+            <span>SkyCast</span>
+        </a>
+
+        <!-- Complete Main Navigation Menu (Identical on every page) -->
+        <ul class="skycast-nav-links">
+            <li class="skycast-nav-item">
+                <a href="{% url 'home' %}" class="skycast-nav-link {% if active_tab == 'home' %}active{% endif %}">
+                    🏠 Home
+                </a>
+            </li>
+            <li class="skycast-nav-item">
+                <a href="{% url 'Weather' %}?city={{ profile.saved_city|default:'Ahmedabad' }}" class="skycast-nav-link {% if active_tab == 'weather' %}active{% endif %}">
+                    🌤️ Live Weather
+                </a>
+            </li>
+            <li class="skycast-nav-item">
+                <a href="{% url 'trip_planner' %}" class="skycast-nav-link {% if active_tab == 'trip_planner' %}active{% endif %}">
+                    ✈️ Trip Planner
+                </a>
+            </li>
+            <li class="skycast-nav-item">
+                <a href="{% url 'notifications' %}" class="skycast-nav-link {% if active_tab == 'notifications' %}active{% endif %}">
+                    🔔 Notifications
+                    {% if unread_notifications_count %}
+                    <span style="font-size: 0.68rem; padding: 0.1rem 0.45rem; border-radius: 99px; background: #f43f5e; color: #fff; font-weight: 800;">
+                        {{ unread_notifications_count }}
+                    </span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="skycast-nav-item">
+                <a href="{% url 'search_history' %}" class="skycast-nav-link {% if active_tab == 'search_history' %}active{% endif %}">
+                    🕘 Search History
+                </a>
+            </li>
+            <li class="skycast-nav-item">
+                <a href="{% url 'home' %}#cities" class="skycast-nav-link">
+                    🌍 Major Cities
+                </a>
+            </li>
+        </ul>
+
+        <!-- Action Items (Right) -->
+        <div class="skycast-nav-actions">
+            {% if active_tab == 'weather' %}
+            <button id="unitBtn" class="skycast-btn-icon" title="Toggle °C / °F">
+                <span id="unitText">°C</span>
+            </button>
+            <button type="button" class="skycast-btn-icon" onclick="openAlertPrefsModal()" title="Weather Alert Preferences & Settings">
+                ⚙️ Alerts
+            </button>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+            <!-- Quick Notification Dropdown Toggle -->
+            <button type="button" class="skycast-btn-icon notif-bell-btn" onclick="toggleNotificationsList()" title="Quick Notification Panel">
+                🔔
+                {% if unread_notifications_count %}
+                <span class="skycast-badge">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </button>
+
+            <span class="skycast-user-pill">
+                👤 {{ user.username }}
+            </span>
+            <a href="{% url 'logout' %}" class="skycast-logout-btn">
+                Logout
+            </a>
+            {% else %}
+            <a href="{% url 'login' %}" style="text-decoration: none; color: rgba(255,255,255,0.7); font-weight: 600; font-size: 0.9rem; margin-right: 0.4rem;">
+                Sign In
+            </a>
+            <a href="{% url 'register' %}" class="skycast-btn-icon" style="background: linear-gradient(135deg, #38bdf8, #6366f1); border-color: transparent;">
+                Sign Up Free
+            </a>
+            {% endif %}
+
+            <!-- Mobile Hamburger Toggle -->
+            <button type="button" class="skycast-hamburger-btn" onclick="toggleSkyCastMobileMenu()" aria-label="Toggle navigation menu">
+                ☰
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Drawer for smaller screens -->
+    <div id="skycastMobileDrawer" class="skycast-mobile-drawer">
+        <a href="{% url 'home' %}" class="skycast-nav-link {% if active_tab == 'home' %}active{% endif %}">
+            🏠 Home
+        </a>
+        <a href="{% url 'Weather' %}?city={{ profile.saved_city|default:'Ahmedabad' }}" class="skycast-nav-link {% if active_tab == 'weather' %}active{% endif %}">
+            🌤️ Live Weather
+        </a>
+        <a href="{% url 'trip_planner' %}" class="skycast-nav-link {% if active_tab == 'trip_planner' %}active{% endif %}">
+            ✈️ Trip Planner
+        </a>
+        <a href="{% url 'notifications' %}" class="skycast-nav-link {% if active_tab == 'notifications' %}active{% endif %}">
+            🔔 Notifications {% if unread_notifications_count %}({{ unread_notifications_count }} new){% endif %}
+        </a>
+        <a href="{% url 'search_history' %}" class="skycast-nav-link {% if active_tab == 'search_history' %}active{% endif %}">
+            🕘 Search History
+        </a>
+        <a href="{% url 'home' %}#cities" class="skycast-nav-link">
+            🌍 Major Cities
+        </a>
+        {% if active_tab == 'weather' %}
+        <div style="display: flex; gap: 0.6rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.08);">
+            <button type="button" class="skycast-btn-icon" onclick="openAlertPrefsModal()" style="flex: 1; justify-content: center;">
+                ⚙️ Weather Alert Settings
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</header>
+
+<script>
+    function toggleSkyCastMobileMenu() {
+        const drawer = document.getElementById('skycastMobileDrawer');
+        if (drawer) {
+            drawer.classList.toggle('open');
+        }
+    }
+</script>

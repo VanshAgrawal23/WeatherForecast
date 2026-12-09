@@ -1,0 +1,274 @@
+================================================================================
+SKYCAST — WEATHER FORECASTING & SMART TRAVEL INTELLIGENCE SYSTEM
+CODE LOCATION & CODE SIZE REFERENCE GUIDE FOR VIVA / COLLEGE EVALUATION
+================================================================================
+
+This document provides a concise, accurate map of the SkyCast codebase, detailing
+file locations, line counts, and functional responsibilities. Use this reference
+during project presentations, code reviews, and viva examinations.
+
+--------------------------------------------------------------------------------
+1. PROJECT STRUCTURE OVERVIEW
+--------------------------------------------------------------------------------
+Project Architecture: Model-View-Template (MVT) Django Web Application
+Backend Framework   : Python 3.13 / Django 6.0.7
+Primary Application : Weather (Main application module)
+Database            : SQLite3 (Local development / relational schema)
+Weather Data API    : Open-Meteo REST API (Geocoding, Forecast, Air Quality)
+Web Push Standard   : RFC 8292 VAPID Web Push with Service Worker (sw.js)
+
+Project Root Hierarchy:
+WeatherForecasting_Main/
+└── WeatherForecasting/                      [Django Project Root]
+    ├── manage.py                            [Command-line management utility]
+    ├── db.sqlite3                           [Relational SQLite database]
+    ├── WeatherForecasting/                  [Project Configuration Package]
+    │   ├── settings.py                      [Django project settings & VAPID keys]
+    │   ├── urls.py                          [Root URL configuration]
+    │   ├── wsgi.py                          [WSGI deployment entry point]
+    │   └── asgi.py                          [ASGI async deployment entry point]
+    └── Weather/                             [Core Application Module]
+        ├── models.py                        [ORM Database schema models]
+        ├── views.py                         [Controller views & API endpoints]
+        ├── urls.py                          [Application route definitions]
+        ├── admin.py                         [Django Admin panel configurations]
+        ├── recommendations.py               [Dynamic outdoor activities engine]
+        ├── weather_notifications.py         [Meteorological alert & push engine]
+        ├── context_processors.py            [Global template context injection]
+        ├── tests.py                         [Automated test suite (30 unit tests)]
+        ├── static/Weather/
+        │   └── sw.js                        [Background Service Worker for Web Push]
+        ├── management/commands/
+        │   └── process_weather_notifications.py [Background worker command]
+        └── templates/Weather/               [HTML templates with glassmorphic UI]
+            ├── Home.html                    [Home landing dashboard]
+            ├── Weather.html                 [Live weather forecasting dashboard]
+            ├── trip_planner.html            [Smart trip planner & travel advisor]
+            ├── notifications.html           [Dedicated notifications hub]
+            ├── search_history.html          [Personal search history & management]
+            ├── Login.html                   [User authentication login view]
+            ├── Register.html                [User registration view]
+            └── includes/
+                ├── navbar.html              [Shared responsive top navigation bar]
+                └── notifications_panel.html [Expandable quick notifications dropdown]
+
+--------------------------------------------------------------------------------
+2. MAIN DJANGO APPLICATION CONFIGURATION
+--------------------------------------------------------------------------------
+Component : Django Settings & Configuration
+File      : WeatherForecasting/settings.py
+Purpose   : Configures installed apps, database, template engines, static files,
+            context processors, and WEBPUSH_SETTINGS (VAPID key credentials).
+Code Size : ~145 lines [Modified: Added context processor & VAPID settings]
+
+Component : Root URL Routing
+File      : WeatherForecasting/urls.py
+Purpose   : Directs incoming HTTP traffic to Django Admin and the Weather app.
+Code Size : ~25 lines [Existing]
+
+Component : Project CLI Entry Point
+File      : manage.py
+Purpose   : Provides administrative commands for running server, tests, and workers.
+Code Size : ~22 lines [Existing]
+
+Component : Application Specification
+File      : Weather/apps.py
+Purpose   : Declares the WeatherConfig application configuration.
+Code Size : ~12 lines [Existing]
+
+--------------------------------------------------------------------------------
+3. MODELS AND DATABASE SCHEMA
+--------------------------------------------------------------------------------
+Component : Core Relational Database Models
+File      : Weather/models.py
+Purpose   : Defines database tables via Django ORM:
+            1. UserProfile: Stores user's default city, coordinates (latitude, longitude),
+               current city, weather alert toggles, frequency preferences, and cooldowns.
+            2. WeatherSearchHistory: Tracks user search timestamp, city, temperature,
+               weather code, and meteorological condition description.
+            3. TripPlan: Stores planned destinations, dates, notes, and update toggles.
+            4. TripNotification: Logs trip check-in alerts and real-time weather warnings.
+            5. WebPushSubscription: Persists browser push endpoints and cryptographic keys
+               (p256dh, auth) for background Web Push notifications.
+Code Size : ~107 lines [Modified: Extended UserProfile and added WebPushSubscription]
+
+--------------------------------------------------------------------------------
+4. VIEWS AND BUSINESS LOGIC
+--------------------------------------------------------------------------------
+Component : Application Controllers & API Endpoints
+File      : Weather/views.py
+Purpose   : Implements presentation logic and JSON REST API endpoints:
+            - home(): Home dashboard rendering with featured global snapshots.
+            - Weather(): Live weather forecasting dashboard controller.
+            - trip_planner_view(): Dedicated Trip Planner and travel advisor controller.
+            - notifications_view(): Dedicated full-page notifications management hub.
+            - search_history(): Displays logged-in user's private search history.
+            - record_weather_search(): Saves viewed weather with debounce/duplicate protection.
+            - clear_search_history(): Clears private search records for current user.
+            - clear_read_notifications(): Purges read notifications for current user.
+            - mark_notification_read() & mark_all_notifications_read(): Read status toggles.
+            - update_user_location(): Saves client latitude, longitude, and reverse-geocoded city.
+            - notification_preferences(): GET/POST weather alert preference settings.
+            - check_weather_alert(): Evaluates live client weather against threshold engine.
+            - service_worker(): Serves root-scoped sw.js for Web Push service workers.
+            - get_vapid_public_key(), push_subscribe(), push_unsubscribe(): Push endpoints.
+            - login_view(), register_view(), logout_view(): Session auth handlers.
+Code Size : ~646 lines [Modified: Added location, push, preferences, and notifications views]
+
+--------------------------------------------------------------------------------
+5. URL ROUTING (APPLICATION LEVEL)
+--------------------------------------------------------------------------------
+Component : Application URL Patterns
+File      : Weather/urls.py
+Purpose   : Maps URLs to views: home, Weather, trip-planner, notifications,
+            search-history, authentication views, sw.js, and background push APIs.
+Code Size : ~30 lines [Modified: Added notifications and push routes]
+
+--------------------------------------------------------------------------------
+6. HTML TEMPLATES AND PRESENTATION LAYER
+--------------------------------------------------------------------------------
+Component : Home Landing Dashboard
+File      : Weather/templates/Weather/Home.html
+Purpose   : Hero landing page, trending cities, global snapshot cards, quick location
+            detection button, and interactive atmospheric canvas background.
+Code Size : ~1,198 lines [Modified: Updated to shared navbar, SkyCast branding, and location prompt]
+
+Component : Live Weather Forecasting Dashboard
+File      : Weather/templates/Weather/Weather.html
+Purpose   : Real-time weather dashboard with temperature, feels-like, hourly 24h cards,
+            7-day extended forecasts, AQI air quality cards, location detect button,
+            personalized weather alert banner, and alert preferences modal.
+Code Size : ~3,068 lines [Modified: Added shared navbar, search box, alerts modal, coordinates fetch]
+
+Component : Smart Trip Planner & Weather Advisor
+File      : Weather/templates/Weather/trip_planner.html
+Purpose   : Trip scheduling interface with automated date calculation, destination
+            weather projections, wardrobe advice, and travel packing gear recommendations.
+Code Size : ~1,415 lines [Modified: Added shared navbar, unified notifications integration]
+
+Component : Dedicated Notifications Center Hub
+File      : Weather/templates/Weather/notifications.html
+Purpose   : Full notifications management interface with category filtering (All, Unread,
+            Weather Warnings, Trip Updates), batch actions, and individual read controls.
+Code Size : ~531 lines [Newly Created]
+
+Component : User Search History Interface
+File      : Weather/templates/Weather/search_history.html
+Purpose   : Private personal search history table, quick-revisit action links, search
+            metrics summary, and modal-confirmed history clearing.
+Code Size : ~713 lines [Modified: Added shared navbar and notification panel integration]
+
+Component : User Login & Sign In Template
+File      : Weather/templates/Weather/Login.html
+Purpose   : Authenticates users with username/email and password, glassmorphism UI.
+Code Size : ~421 lines [Modified: Updated branding to SkyCast]
+
+Component : User Registration Template
+File      : Weather/templates/Weather/Register.html
+Purpose   : Account creation with input validation, password verification, and instant login.
+Code Size : ~411 lines [Modified: Updated branding to SkyCast]
+
+--------------------------------------------------------------------------------
+7. SHARED NAVIGATION & NOTIFICATION COMPONENTS
+--------------------------------------------------------------------------------
+Component : Shared Responsive Navigation Bar
+File      : Weather/templates/Weather/includes/navbar.html
+Purpose   : Unified top navigation bar included across all pages. Features:
+            - Official SkyCast logo and branding.
+            - All 6 primary tabs: Home, Live Weather, Trip Planner, Notifications,
+              Search History, and Major Cities.
+            - Dynamic active tab highlighting based on current view.
+            - Notification bell with unread counter badge.
+            - Unit toggle (°C/°F) and Alerts preferences trigger.
+            - User profile pill and logout button (or Sign In / Sign Up for guests).
+            - Mobile hamburger menu drawer with smooth responsive transitions.
+Code Size : ~371 lines [Newly Created]
+
+Component : Expandable Notifications Dropdown Panel
+File      : Weather/templates/Weather/includes/notifications_panel.html
+Purpose   : Glassmorphic dropdown panel accessible from the top navbar across all pages.
+            Shows unread badges, mark all as read action, and links to full hub.
+Code Size : ~56 lines [Newly Created]
+
+Component : Global Context Processor
+File      : Weather/context_processors.py
+Purpose   : Automatically supplies `notifications`, `unread_notifications_count`,
+            `latest_notification`, and `profile` to every template rendered.
+Code Size : ~31 lines [Newly Created]
+
+--------------------------------------------------------------------------------
+8. WEATHER NOTIFICATION ENGINE & BACKGROUND WORKER
+--------------------------------------------------------------------------------
+Component : Meteorological Alert Evaluator & Push Dispatcher
+File      : Weather/weather_notifications.py
+Purpose   : Analyzes forecast data against multi-variable meteorological thresholds:
+            - Severe storms / lightning (WMO code >= 95 or heavy rain code).
+            - Rain expected soon (Probability >= 55% or precipitation in next 3h).
+            - Heatwave advisories (Temp >= 38°C or feels-like >= 41°C).
+            - Freeze warnings (Temp <= -5°C).
+            - High wind velocity (Speed >= 38 km/h).
+            - Rapid atmospheric shifts (Temperature delta >= 7°C within 4 hours).
+            Enforces user cooldown periods (18h daily, 4h immediate, 45min anti-flood)
+            and sends RFC 8292 VAPID Web Push payloads via pywebpush.
+Code Size : ~244 lines [Newly Created]
+
+Component : Background Scheduled Worker Command
+File      : Weather/management/commands/process_weather_notifications.py
+Purpose   : Django management command (`python manage.py process_weather_notifications`)
+            supporting single-user runs, `--dry-run` inspection, and continuous
+            background `--daemon` monitoring with configurable `--interval`.
+Code Size : ~137 lines [Newly Created]
+
+Component : Background Service Worker
+File      : Weather/static/Weather/sw.js
+Purpose   : Root-scoped Service Worker handling `push` and `notificationclick` events
+            so notifications appear even when the user's browser tab is closed.
+Code Size : ~79 lines [Newly Created]
+
+--------------------------------------------------------------------------------
+9. DYNAMIC OUTDOOR ACTIVITIES RECOMMENDATION ENGINE
+--------------------------------------------------------------------------------
+Component : Location-Aware Activity Intelligence
+File      : Weather/recommendations.py
+Purpose   : Generates context-aware recommendations for Running, Cycling, Outdoor Yoga,
+            and Walking based on temperature, AQI air quality, UV index, wind speed,
+            precipitation probability, and geographic coordinates. Detects polar regions
+            (e.g., Antarctica) to prevent inappropriate recommendations like cycling.
+Code Size : ~644 lines [Existing / Refined]
+
+--------------------------------------------------------------------------------
+10. DJANGO ADMIN MANAGEMENT
+--------------------------------------------------------------------------------
+Component : Admin Site Configuration
+File      : Weather/admin.py
+Purpose   : Provides administrators with comprehensive management interfaces:
+            - UserProfileAdmin: Inspect coordinates, default cities, and alert flags.
+            - WeatherSearchHistoryAdmin: Search, filter, and audit all users' searches.
+            - TripPlanAdmin: Review planned trips and notification statuses.
+            - TripNotificationAdmin: Monitor generated notifications and read status.
+            - WebPushSubscriptionAdmin: Manage push token subscriptions.
+Code Size : ~136 lines [Modified: Added UserProfile and WebPushSubscription admins]
+
+--------------------------------------------------------------------------------
+11. AUTOMATED TESTS & VERIFICATION
+--------------------------------------------------------------------------------
+Component : Automated Test Suite
+File      : Weather/tests.py
+Purpose   : Unit and integration tests covering:
+            - User search history privacy and duplicate suppression (SearchHistoryTests).
+            - Django Admin search history inspection and filtering (AdminSearchHistoryTests).
+            - Location-aware outdoor activity recommendations (ActivityRecommendationEngineTests).
+            - REST API endpoints for activity recommendations (ActivityRecommendationsAPITests).
+            - Geolocation coordinates update endpoint (LocationAndNotificationTests).
+            - Web Push subscription, unsubscription, and VAPID key delivery.
+            - User alert preferences retrieval and update.
+            - Service worker serving with root scope and javascript content type.
+            - Meteorological condition detection (storm, rain, heat, freeze, wind).
+            - Shared navigation rendering across Home, Weather, and Trip Planner.
+            - Background management command dry-run execution.
+Total Tests: 30 automated unit tests (All passing cleanly, 0 failures, 0 errors).
+Code Size : ~564 lines [Modified: Added 10 tests for location and notification features]
+
+================================================================================
+END OF CODE LOCATION & CODE SIZE REFERENCE GUIDE
+================================================================================
